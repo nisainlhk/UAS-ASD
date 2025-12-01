@@ -20,13 +20,12 @@ public class Restoran {
         int pilihan;
 
         do {
-            System.out.println("=== PROGRAM INVENTARIS MENU ===");
+            System.out.println("=== SISTEM KASIR RESTORAN ===");
             System.out.println("1. Tambah Menu");
             System.out.println("2. Tampilkan Semua Menu");
             System.out.println("3. Urutkan Menu Berdasarkan Harga (Ascending)");
-            System.out.println("4. Urutkan Menu Berdasarkan Nama (Ascending)");
-            System.out.println("5. Cari Menu (Binary Search)");
-            System.out.println("6. Hitung Total Harga Menu (Rekursif)");
+            System.out.println("4. Cari Menu (Binary Search)");
+            System.out.println("5. Hitung Total Harga & Cetak Struk (Rekursif)");
             System.out.println("0. Keluar");
             System.out.print("Pilih: ");
             pilihan = in.nextInt();
@@ -37,27 +36,29 @@ public class Restoran {
                 case 1:
                     tambahMenu();
                     break;
+
                 case 2:
                     tampilkanMenu();
                     break;
+
                 case 3:
-                    sortHarga();
-                    System.out.println(">> Menu berhasil diurutkan berdasarkan harga!\n");
+                    sortHargaAscending();
+                    System.out.println(">> Menu berhasil diurutkan dari harga termurah!\n");
+                    tampilkanMenu();
                     break;
+
                 case 4:
-                    sortNama();
-                    System.out.println(">> Menu berhasil diurutkan berdasarkan nama!\n");
-                    break;
-                case 5:
                     cariMenu();
                     break;
-                case 6:
-                    int total = totalHarga(0);
-                    System.out.println("Total harga semua menu: " + total + "\n");
+
+                case 5:
+                    cetakStruk();
                     break;
+
                 case 0:
                     System.out.println("Terima kasih!");
                     break;
+
                 default:
                     System.out.println("Pilihan tidak valid.\n");
             }
@@ -67,7 +68,7 @@ public class Restoran {
 
     // ========================= TAMBAH MENU =========================
     static void tambahMenu() {
-        in.nextLine(); // bersihkan newline
+        in.nextLine(); 
 
         System.out.print("Masukkan Nama Menu : ");
         String nama = in.nextLine();
@@ -96,8 +97,8 @@ public class Restoran {
         System.out.println();
     }
 
-    // ========================= SORT HARGA =========================
-    static void sortHarga() {
+    // ========================= SORT HARGA ASCENDING =========================
+    static void sortHargaAscending() {
         for (int i = 0; i < jumlahMenu - 1; i++) {
             for (int j = 0; j < jumlahMenu - i - 1; j++) {
                 if (daftarMenu[j].harga > daftarMenu[j + 1].harga) {
@@ -109,31 +110,18 @@ public class Restoran {
         }
     }
 
-    // ========================= SORT NAMA =========================
-    static void sortNama() {
-        for (int i = 0; i < jumlahMenu - 1; i++) {
-            for (int j = 0; j < jumlahMenu - i - 1; j++) {
-                if (daftarMenu[j].nama.compareToIgnoreCase(daftarMenu[j + 1].nama) > 0) {
-                    Menu temp = daftarMenu[j];
-                    daftarMenu[j] = daftarMenu[j + 1];
-                    daftarMenu[j + 1] = temp;
-                }
-            }
-        }
-    }
-
-    // ========================= BINARY SEARCH =========================
+    // ========================= CARI MENU (BINARY SEARCH) =========================
     static void cariMenu() {
         if (jumlahMenu == 0) {
             System.out.println(">> Belum ada menu.\n");
             return;
         }
 
-        in.nextLine(); // buang newline
+        in.nextLine(); 
         System.out.print("Masukkan nama menu yang dicari: ");
         String key = in.nextLine();
 
-        sortNama(); // urutkan dulu
+        sortNama(); // urutkan dulu supaya binary search valid
 
         int index = binarySearch(key);
 
@@ -143,6 +131,19 @@ public class Restoran {
             System.out.println("Harga : " + daftarMenu[index].harga + "\n");
         } else {
             System.out.println(">> Menu tidak ditemukan.\n");
+        }
+    }
+
+    // SORT UNTUK SEARCHING (sort by Nama)
+    static void sortNama() {
+        for (int i = 0; i < jumlahMenu - 1; i++) {
+            for (int j = 0; j < jumlahMenu - i - 1; j++) {
+                if (daftarMenu[j].nama.compareToIgnoreCase(daftarMenu[j + 1].nama) > 0) {
+                    Menu temp = daftarMenu[j];
+                    daftarMenu[j] = daftarMenu[j + 1];
+                    daftarMenu[j + 1] = temp;
+                }
+            }
         }
     }
 
@@ -164,10 +165,33 @@ public class Restoran {
         return -1;
     }
 
-    // ========================= REKURSIF TOTAL HARGA =========================
+    // ========================= FUNGSI REKURSIF TOTAL HARGA =========================
     static int totalHarga(int index) {
         if (index == jumlahMenu)
             return 0;
         return daftarMenu[index].harga + totalHarga(index + 1);
+    }
+
+    // ========================= CETAK STRUK =========================
+    static void cetakStruk() {
+        if (jumlahMenu == 0) {
+            System.out.println(">> Tidak ada menu untuk dicetak.\n");
+            return;
+        }
+
+        int total = totalHarga(0);
+
+        System.out.println("=====================================");
+        System.out.println("             STRUK PEMBAYARAN        ");
+        System.out.println("=====================================");
+
+        for (int i = 0; i < jumlahMenu; i++) {
+            System.out.printf("%-20s Rp %,d\n",
+                    daftarMenu[i].nama, daftarMenu[i].harga);
+        }
+
+        System.out.println("-------------------------------------");
+        System.out.printf("TOTAL                Rp %,d\n", total);
+        System.out.println("=====================================\n");
     }
 }
